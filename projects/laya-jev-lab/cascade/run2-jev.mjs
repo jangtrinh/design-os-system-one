@@ -1,6 +1,12 @@
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
-const KEY = JSON.parse(readFileSync(`${homedir()}/.pi/agent/pi-jev-browser.config.json`, "utf8")).typesafe.apiKey;
+const CONFIG = `${homedir()}/.pi/agent/pi-jev-browser.config.json`;
+const KEY = process.env.TYPESAFE_API_KEY
+  || (existsSync(CONFIG) && JSON.parse(readFileSync(CONFIG, "utf8")).typesafe?.apiKey);
+if (!KEY) {
+  console.error(`No Jev credentials. Set TYPESAFE_API_KEY, or create ${CONFIG}.`);
+  process.exit(1);
+}
 const { criteria, cases } = JSON.parse(readFileSync(new URL("bench-cases.json", import.meta.url), "utf8"));
 const out = [];
 let totalMs = 0;

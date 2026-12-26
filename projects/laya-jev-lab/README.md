@@ -125,8 +125,8 @@ cascade/
   bench-jev.json       raw per-case results
   run2-laya.py         run the benchmark through Laya
   run2-jev.mjs         run the benchmark through Jev
-  cascade2.py          threshold sweep
-  cascade-check.py     robustness check
+  threshold-sweep.py   threshold sweep
+  robustness-check.py  robustness check
 results/               raw stdout from every run
 ```
 
@@ -149,7 +149,7 @@ export TYPESAFE_API_KEY="..."   # from https://console.typesafe.ai/keys
 node cascade/run2-jev.mjs
 ```
 
-`cascade.py` reads the key from `TYPESAFE_API_KEY`, or falls back to
+Both scripts read the key from `TYPESAFE_API_KEY`, or fall back to
 `~/.pi/agent/pi-jev-browser.config.json` → `typesafe.apiKey` (read-only; never written).
 
 **Individual experiments** each run standalone and print their own table:

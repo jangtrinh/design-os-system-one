@@ -1,8 +1,11 @@
 """级联 v2：基于 40 条基准的阈值优化"""
 import json
+from pathlib import Path
 
-laya = json.load(open("bench-laya.json"))
-jev  = json.load(open("bench-jev.json"))
+HERE = Path(__file__).parent
+
+laya = json.load(open(HERE / "bench-laya.json"))
+jev  = json.load(open(HERE / "bench-jev.json"))
 JEV_MS, LAYA_MS = 588.0, 7.6
 N = len(laya)
 
