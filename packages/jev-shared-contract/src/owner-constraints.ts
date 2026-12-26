@@ -10,7 +10,9 @@ const PHRASES = [
   "must",
   "always",
   "do not",
-  "(?<!\\b(?:i|we|they|you) )don't",
+  "(?<!\\b(?:i|we|they|you) )don'?t",
+  "(?<!\\b(?:i|we|they) )can(?:'t|not)",
+  "only use",
   "not allowed",
   "forbidden",
   "prohibited",
@@ -22,8 +24,10 @@ const PHRASES = [
   "tuyệt đối",
   "bắt buộc",
   "luôn luôn",
-  "chỉ được",
+  "chỉ (?:được|dùng)",
   "(?<!(?:có|không|bên|tay|vừa) )phải(?! (?:không|chăng))",
+  // "Không push": an order when it opens the clause, unlike "không sao" or "không cần".
+  "(?<=(?:^|\\n|[^\\p{L}\\p{N}\\s]) ?)không (?!(?:sao|biết|có|cần|hiểu|thể|cảm|đâu|ạ|nhé)(?!\\p{L}))\\p{L}+",
   "khong duoc",
   "khong bao gio",
   "tuyet doi",
@@ -37,6 +41,7 @@ export function statesOwnerConstraint(text: string): boolean {
     .normalize("NFC")
     .toLowerCase()
     .replace(/[\u2018\u2019]/g, "'")
-    .replace(/\s+/g, " ");
+    .replace(/[^\S\n]+/g, " ")
+    .replace(/ ?\n[ \n]*/g, "\n");
   return OWNER_CONSTRAINT.test(normalized);
 }
