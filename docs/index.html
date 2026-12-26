@@ -306,6 +306,7 @@
 
       <div class="arch-card">
         <h3>1. Latency &amp; Resource Footprint (Apple Silicon)</h3>
+        <div class="table-scroll">
         <table class="bench-table">
           <thead>
             <tr>
@@ -344,12 +345,14 @@
             </tr>
           </tbody>
         </table>
+        </div>
         <p>The Laya rows use the <code>laya-multilingual</code> checkpoint. On one short question it takes 10.9 ms with MLX (FP16) and 13.6 ms with PyTorch MPS (FP32) on an M3 Max. That run and the memory figure are in <a href="https://github.com/jangtrinh/design-os-system-one/blob/main/packages/laya-mlx/BENCHMARKS.md">BENCHMARKS.md</a>.</p>
       </div>
 
       <div class="arch-card" style="margin-top:var(--s-16)">
         <h3>2. Threshold Sweep: Finding the Cascade Sweet Spot (τ = 0.30)</h3>
         <p>By routing confident decisions locally and escalating only ambiguous edge cases, the cascade reaches 80% accuracy on the 20 tickets with 3.41x lower mean latency. The right threshold depends on your traffic: on our <a href="https://github.com/jangtrinh/design-os-system-one/blob/main/projects/laya-jev-lab/README.md">40-ticket lab set</a>, τ = 0.30 costs 10 points of accuracy and τ = 0.60 costs none.</p>
+        <div class="table-scroll">
         <table class="bench-table">
           <thead>
             <tr>
@@ -391,6 +394,7 @@
             </tr>
           </tbody>
         </table>
+        </div>
         <figure class="ds-card capture-stage" style="margin-top:var(--s-8)">
           <img src="images/dual-brain-cascade.png" alt="Dual-Brain Cascade Router Flow at threshold tau = 0.30" width="1600" height="900" loading="lazy">
           <figcaption class="case-plate-caption">
