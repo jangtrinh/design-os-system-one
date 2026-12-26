@@ -230,7 +230,7 @@ flowchart TD
     PreCheck -- "Yes" --> LocalMLX["Laya-MLX Local Inference (Apple Silicon)"]
     
     LocalMLX --> ConfEval{"Confidence c >= 0.30 AND Not Code Security?"}
-    ConfEval -- "Pass (70% Volume)" --> LocalDone["✅ Resolved Locally ($0.00, 6.5ms)"]
+    ConfEval -- "Pass (70% Volume)" --> LocalDone["✅ Resolved Locally ($0.00, 6.6ms)"]
     ConfEval -- "Fail (30% Ambiguous / SQLi)" --> CloudCheck{"Is localOnly Enabled?"}
     
     CloudCheck -- "True (Air-Gapped)" --> SafeLocal["Return Best-Effort Local Fallback"]
