@@ -55,6 +55,30 @@ export interface StopPolicy {
   lowProgressMaximum: number;  // default 1
 }
 
+const VERIFIED_GOAL_PROBABILITY = 0.95;
+
+/**
+ * Every criterion needs its own passing evidence, matched by id. When no evidence
+ * uses a criterion as its id, distinct passing checks are counted instead and the
+ * result says so with ACCEPTANCE_MATCHED_BY_COUNT.
+ */
+function judgeAcceptance(
+  criteria: readonly string[],
+  evidence: readonly AcceptanceEvidence[]
+): { satisfied: boolean; reasonCode?: string } {
+  const allPass = evidence.length > 0 && evidence.every((item) => item.status === "PASS");
+  if (criteria.length === 0 || !allPass) return { satisfied: false };
+
+  const passedIds = new Set(evidence.map((item) => item.id));
+  if (criteria.every((criterion) => passedIds.has(criterion))) return { satisfied: true };
+
+  const matchedById = criteria.some((criterion) => passedIds.has(criterion));
+  if (!matchedById && passedIds.size >= criteria.length) {
+    return { satisfied: true, reasonCode: "ACCEPTANCE_MATCHED_BY_COUNT" };
+  }
+  return { satisfied: false, reasonCode: "ACCEPTANCE_EVIDENCE_MISSING" };
+}
+
 export class JevStopOracle {
   private defaultPolicy: StopPolicy = {
     goalThreshold: 0.80,
@@ -71,8 +95,14 @@ export class JevStopOracle {
   ): Promise<StopOracleResult> {
     const policy = { ...this.defaultPolicy, ...customPolicy };
 
-    // 1. Deterministic Max Iteration Limit Check
-    if (input.current.iteration >= input.maxIterations) {
+    // 1. Deterministic Acceptance Evidence Evaluation (100% Coverage Rule)
+    const coverage = judgeAcceptance(input.acceptanceCriteria, input.current.acceptance);
+    const deterministicAcceptanceSatisfied = coverage.satisfied;
+
+    // 2. Deterministic Max Iteration Limit Check. Work that is verified done still stops as done.
+    const canStopAsDone =
+      deterministicAcceptanceSatisfied && VERIFIED_GOAL_PROBABILITY >= policy.goalThreshold;
+    if (input.current.iteration >= input.maxIterations && !canStopAsDone) {
       return {
         action: "ESCALATE",
         judgment: {
@@ -81,27 +111,14 @@ export class JevStopOracle {
           progressScore: 0,
           reasonCodes: ["MAX_ITERATIONS_REACHED"],
         },
-        deterministicAcceptanceSatisfied: false,
+        deterministicAcceptanceSatisfied,
         iteration: input.current.iteration,
         recommendation: `Hard limit of ${input.maxIterations} iterations reached. Escalate to engineer.`,
       };
     }
 
-    // 2. Deterministic Acceptance Evidence Evaluation (100% Coverage Rule)
-    const acceptanceChecks = input.current.acceptance;
-    const acceptanceMap = new Map(acceptanceChecks.map((item) => [item.id, item.status]));
-
-    const deterministicAcceptanceSatisfied =
-      input.acceptanceCriteria.length > 0 &&
-      acceptanceChecks.length >= input.acceptanceCriteria.length &&
-      acceptanceChecks.every((item) => item.status === "PASS") &&
-      (
-        input.acceptanceCriteria.every((crit) => acceptanceMap.get(crit) === "PASS") ||
-        acceptanceChecks.filter((item) => item.status === "PASS").length >= input.acceptanceCriteria.length
-      );
-
     // 3. Stagnation / Stuck Detection across recent iterations
-    const reasonCodes: string[] = [];
+    const reasonCodes: string[] = coverage.reasonCode ? [coverage.reasonCode] : [];
     let isIdenticalFailure = false;
     if (input.recent.length >= 2) {
       const lastTwo = input.recent.slice(-2);
@@ -123,7 +140,7 @@ export class JevStopOracle {
     let progressScore = 1;
 
     if (deterministicAcceptanceSatisfied) {
-      goalAchievedProbability = 0.95;
+      goalAchievedProbability = VERIFIED_GOAL_PROBABILITY;
       stuckProbability = 0.02;
       progressScore = 4;
       reasonCodes.push("ACCEPTANCE_CRITERIA_VERIFIED");
