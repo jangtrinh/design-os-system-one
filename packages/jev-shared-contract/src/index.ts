@@ -85,6 +85,8 @@ export interface GatewayDecisionInput {
   eligibleRoutes: GatewayRoute[];
   cacheCandidates: CacheCandidate[];
   blocks: ContextBlock[];
+  scopeHash?: string;      // Tenant, principal, resource scope of a cached answer
+  policyVersion?: string;  // Prompt / security policy a cached answer was made under
 }
 
 export interface GatewayDecisionOutput {

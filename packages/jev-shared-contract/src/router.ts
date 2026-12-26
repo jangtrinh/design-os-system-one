@@ -30,7 +30,13 @@ export interface RoutedExecutionPlan {
   prunedBlockIds: string[];
   confidence: number;
   reservedBudgetUsd: number;
+  cachedAnswer?: string; // set only when cacheHit is true
 }
+
+/** What a cached answer depends on besides the request text. */
+export type ExactCacheContext = Partial<
+  Pick<GatewayDecisionInput, "blocks" | "eligibleRoutes" | "scopeHash" | "policyVersion">
+>;
 
 export interface RouterOptions {
   routeModelMap?: Partial<Record<GatewayRoute, string>>;
@@ -52,7 +58,7 @@ export class JevGatewayRouter {
       options.cache ||
       new TwoTierPersistentCache<string>({
         diskPath: options.diskCachePath,
-        autoPersistOnSet: options.enableDiskCache ?? (options.diskCachePath ? true : false),
+        enableDisk: options.enableDiskCache ?? Boolean(options.diskCachePath),
       });
     this.routeModelMap = {
       small: "gpt-4o-mini",
@@ -88,11 +94,26 @@ export class JevGatewayRouter {
   }
 
   /**
-   * Registers a response into exact cache (by raw prompt or prompt hash).
+   * Registers a response into exact cache (by raw prompt or `hash_<sha256>` of it).
+   * It is served again only to a request with the same blocks, scope and policy version.
+   * Pass `eligibleRoutes` to tie the answer to that set of routes as well.
    */
-  setExactCache(promptOrHash: string, answer: string): void {
-    this.exactCache.set(promptOrHash, answer);
-    this.exactCache.set(`hash_${this.hashString(promptOrHash)}`, answer);
+  setExactCache(promptOrHash: string, answer: string, context: ExactCacheContext = {}): void {
+    this.exactCache.set(this.exactCacheKey(promptOrHash, context), answer);
+  }
+
+  private exactCacheKey(promptOrHash: string, context: ExactCacheContext): string {
+    const promptHash = /^hash_[0-9a-f]{64}$/.test(promptOrHash)
+      ? promptOrHash
+      : `hash_${this.hashString(promptOrHash)}`;
+    const parts = [
+      promptHash,
+      (context.blocks ?? []).map((block) => [block.text, Boolean(block.mandatory)]),
+      context.scopeHash ?? null,
+      context.policyVersion ?? null,
+      context.eligibleRoutes ? [...context.eligibleRoutes].sort() : null,
+    ];
+    return `exact_${this.hashString(JSON.stringify(parts))}`;
   }
 
   /**
@@ -100,10 +121,12 @@ export class JevGatewayRouter {
    */
   async route(input: GatewayDecisionInput, consumerQuotaUsd = 100): Promise<RoutedExecutionPlan> {
     const planId = `plan_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
-    const promptHash = `hash_${this.hashString(input.request)}`;
 
     // 1. Exact Cache Check (Zero cost, instant return)
-    if (this.exactCache.has(promptHash) || this.exactCache.has(input.request)) {
+    const cachedAnswer =
+      this.exactCache.get(this.exactCacheKey(input.request, input)) ??
+      this.exactCache.get(this.exactCacheKey(input.request, { ...input, eligibleRoutes: undefined }));
+    if (cachedAnswer !== undefined) {
       const cachedRoute: GatewayRoute = input.eligibleRoutes?.includes("small")
         ? "small"
         : input.eligibleRoutes?.[0] || "small";
@@ -120,6 +143,7 @@ export class JevGatewayRouter {
         prunedBlockIds: [],
         confidence: 1.0,
         reservedBudgetUsd: 0,
+        cachedAnswer,
       };
     }
 
