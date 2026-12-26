@@ -16,6 +16,7 @@ import {
 } from "./index.js";
 import { estimateTokens } from "./token-estimator.js";
 import { TwoTierPersistentCache } from "./cache-storage.js";
+import { QuotaLedger, QuotaReservation, quotaExceeded } from "./quota-ledger.js";
 
 export interface RoutedExecutionPlan {
   planId: string;
@@ -31,6 +32,7 @@ export interface RoutedExecutionPlan {
   confidence: number;
   reservedBudgetUsd: number;
   cachedAnswer?: string; // set only when cacheHit is true
+  quotaReservation?: QuotaReservation; // set only when the router has a quotaLedger
 }
 
 /** What a cached answer depends on besides the request text. */
@@ -45,6 +47,7 @@ export interface RouterOptions {
   cache?: TwoTierPersistentCache<string>;
   diskCachePath?: string;
   enableDiskCache?: boolean;
+  quotaLedger?: QuotaLedger; // total budget; settle or release each plan's quotaReservation
 }
 
 export class JevGatewayRouter {
@@ -52,6 +55,7 @@ export class JevGatewayRouter {
   private routeModelMap: Record<GatewayRoute, string>;
   private priceMapPer1k: Record<GatewayRoute, number>;
   private minRelevanceThreshold: number;
+  private quotaLedger?: QuotaLedger;
 
   constructor(options: RouterOptions = {}) {
     this.exactCache =
@@ -75,6 +79,7 @@ export class JevGatewayRouter {
     };
 
     this.minRelevanceThreshold = options.minRelevanceThreshold ?? 3;
+    this.quotaLedger = options.quotaLedger;
   }
 
   /**
@@ -118,6 +123,7 @@ export class JevGatewayRouter {
 
   /**
    * Evaluates request, chooses model tier, and prunes irrelevant context blocks.
+   * `consumerQuotaUsd` caps this one call; use `quotaLedger` to cap the total.
    */
   async route(input: GatewayDecisionInput, consumerQuotaUsd = 100): Promise<RoutedExecutionPlan> {
     const planId = `plan_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
@@ -186,11 +192,10 @@ export class JevGatewayRouter {
     const pricePer1k = this.priceMapPer1k[selectedRoute] || 0.001;
     const reservedBudgetUsd = (prunedTokens / 1000) * pricePer1k;
 
-    if (reservedBudgetUsd > consumerQuotaUsd) {
-      throw new Error(
-        `Quota exceeded: required $${reservedBudgetUsd.toFixed(4)}, available $${consumerQuotaUsd.toFixed(4)}`
-      );
+    if (!(reservedBudgetUsd <= consumerQuotaUsd)) {
+      throw quotaExceeded(reservedBudgetUsd, consumerQuotaUsd);
     }
+    const quotaReservation = this.quotaLedger?.reserve(reservedBudgetUsd);
 
     return {
       planId,
@@ -205,6 +210,7 @@ export class JevGatewayRouter {
       prunedBlockIds,
       confidence: triageResult.route.confidence,
       reservedBudgetUsd,
+      ...(quotaReservation && { quotaReservation }),
     };
   }
 

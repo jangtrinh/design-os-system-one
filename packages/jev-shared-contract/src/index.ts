@@ -251,6 +251,7 @@ export function validateResult<T>(
 // Universal LLM Gateway & Context Pruning Router
 // -------------------------------------------------------------
 export * from "./router.js";
+export * from "./quota-ledger.js";
 
 // -------------------------------------------------------------
 // Milestone 4: Dynamic Skill Pruner & Stop-Condition Oracle
