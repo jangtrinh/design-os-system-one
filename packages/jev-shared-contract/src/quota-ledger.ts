@@ -13,8 +13,8 @@ export interface QuotaReservation {
   release(): void;
 }
 
-/** Absorbs float noise such as 0.1 + 0.2 > 0.3. */
-const TOLERANCE_USD = 1e-9;
+/** Share of the limit that absorbs float noise such as 0.1 + 0.2 > 0.3. */
+const RELATIVE_TOLERANCE = 1e-9;
 
 export class QuotaLedger {
   readonly limitUsd: number;
@@ -36,7 +36,7 @@ export class QuotaLedger {
 
   reserve(amountUsd: number): QuotaReservation {
     assertAmount("amountUsd", amountUsd);
-    if (this.spent + this.reserved + amountUsd > this.limitUsd + TOLERANCE_USD) {
+    if (this.spent + this.reserved + amountUsd > this.limitUsd * (1 + RELATIVE_TOLERANCE)) {
       throw quotaExceeded(amountUsd, this.availableUsd);
     }
     this.reserved += amountUsd;

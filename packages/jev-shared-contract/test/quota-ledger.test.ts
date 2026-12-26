@@ -60,6 +60,12 @@ test("decimal amounts that add up to the limit are admitted", () => {
   assert.equal(ledger.availableUsd, 0);
 });
 
+test("a zero budget admits nothing that costs money", () => {
+  const ledger = new QuotaLedger(0);
+  ledger.reserve(0);
+  assert.throws(() => ledger.reserve(1e-9), /Quota exceeded/);
+});
+
 test("invalid limits and amounts are refused instead of disabling the quota", () => {
   for (const bad of [NaN, Infinity, -1]) {
     assert.throws(() => new QuotaLedger(bad), RangeError);

@@ -104,19 +104,19 @@ export class JevGatewayRouter {
    * Pass `eligibleRoutes` to tie the answer to that set of routes as well.
    */
   setExactCache(promptOrHash: string, answer: string, context: ExactCacheContext = {}): void {
-    this.exactCache.set(this.exactCacheKey(promptOrHash, context), answer);
-  }
-
-  private exactCacheKey(promptOrHash: string, context: ExactCacheContext): string {
     const promptHash = /^hash_[0-9a-f]{64}$/.test(promptOrHash)
       ? promptOrHash
       : `hash_${this.hashString(promptOrHash)}`;
+    this.exactCache.set(this.exactCacheKey(promptHash, context), answer);
+  }
+
+  private exactCacheKey(promptHash: string, context: ExactCacheContext): string {
     const parts = [
       promptHash,
       (context.blocks ?? []).map((block) => [block.text, Boolean(block.mandatory)]),
       context.scopeHash ?? null,
       context.policyVersion ?? null,
-      context.eligibleRoutes ? [...context.eligibleRoutes].sort() : null,
+      context.eligibleRoutes ? [...new Set(context.eligibleRoutes)].sort() : null,
     ];
     return `exact_${this.hashString(JSON.stringify(parts))}`;
   }
@@ -129,9 +129,10 @@ export class JevGatewayRouter {
     const planId = `plan_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
 
     // 1. Exact Cache Check (Zero cost, instant return)
+    const promptHash = `hash_${this.hashString(input.request)}`;
     const cachedAnswer =
-      this.exactCache.get(this.exactCacheKey(input.request, input)) ??
-      this.exactCache.get(this.exactCacheKey(input.request, { ...input, eligibleRoutes: undefined }));
+      this.exactCache.get(this.exactCacheKey(promptHash, input)) ??
+      this.exactCache.get(this.exactCacheKey(promptHash, { ...input, eligibleRoutes: undefined }));
     if (cachedAnswer !== undefined) {
       const cachedRoute: GatewayRoute = input.eligibleRoutes?.includes("small")
         ? "small"

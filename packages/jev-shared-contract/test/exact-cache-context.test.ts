@@ -83,12 +83,18 @@ test("scope, policy version and bound routes separate cached answers", async () 
   router.setExactCache("bound", "from review", { eligibleRoutes: ["review", "small"] });
   assert.equal((await router.route(input({ request: "bound", eligibleRoutes: ["small", "review"] }))).cacheHit, true);
   assert.equal((await router.route(input({ request: "bound", eligibleRoutes: ["small"] }))).cacheHit, false);
+  assert.equal(
+    (await router.route(input({ request: "bound", eligibleRoutes: ["small", "review", "small"] }))).cacheHit,
+    true
+  );
 });
 
 test("a precomputed prompt hash still works as a cache key", async () => {
   const router = new JevGatewayRouter();
   router.setExactCache(`hash_${router.hashString(REQUEST)}`, "by hash");
   assert.equal((await router.route(input())).cachedAnswer, "by hash");
+  const literal = await router.route(input({ request: `hash_${router.hashString(REQUEST)}` }));
+  assert.equal(literal.cacheHit, false);
 });
 
 test("block boundaries cannot be shifted to forge the same key", async () => {
@@ -98,6 +104,19 @@ test("block boundaries cannot be shifted to forge the same key", async () => {
   assert.equal((await router.route(input({ blocks: [block("a"), block("bc")] }))).cacheHit, false);
   assert.equal((await router.route(input({ blocks: [block("c"), block("ab")] }))).cacheHit, false);
 });
+
+const skills = { prompt: "hi there", availableSkills: [{ name: "a", description: "b" }] };
+
+test("nothing is created in the home folder when the disk cache is off", () =>
+  withTempHome(async (home) => {
+    for (const options of [{}, { enableDiskCache: false }]) {
+      const router = new JevGatewayRouter(options);
+      router.setExactCache(REQUEST, "x");
+      await router.route(input());
+      await new JevSkillPruner(options).prune(skills);
+    }
+    assert.deepEqual(fs.readdirSync(home), []);
+  }));
 
 test("routers and pruners without a disk cache leave ~/.jev alone", () =>
   withTempHome(async (home) => {
@@ -110,11 +129,14 @@ test("routers and pruners without a disk cache leave ~/.jev alone", () =>
       assert.equal((await router.route(input())).cacheHit, false);
       router.setExactCache("other", "x");
     }
-    const skills = { prompt: "hi there", availableSkills: [{ name: "a", description: "b" }] };
+    assert.equal(fs.readFileSync(file, "utf-8"), before);
+
     await new JevSkillPruner({ enableDiskCache: true }).prune(skills);
     const afterPruner = fs.readFileSync(file, "utf-8");
     assert.notEqual(afterPruner, before);
-    assert.equal((await new JevSkillPruner().prune(skills)).cacheHit, false);
+    for (const pruner of [new JevSkillPruner(), new JevSkillPruner({ enableDiskCache: false })]) {
+      assert.equal((await pruner.prune(skills)).cacheHit, false);
+    }
 
     const memoryOnly = new TwoTierPersistentCache<string>({ enableDisk: false });
     memoryOnly.set("k", "v");
