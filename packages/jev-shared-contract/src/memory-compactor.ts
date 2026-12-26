@@ -9,6 +9,7 @@
  */
 
 import { estimateTokens } from "./token-estimator.js";
+import { statesOwnerConstraint } from "./owner-constraints.js";
 
 export interface ChatMessageTurn {
   id: string;
@@ -128,10 +129,12 @@ export class JevMemoryCompactor {
       }
 
       // C. Historical turns: Evaluate via JEV System One heuristics
-      const textLower = turn.content.toLowerCase();
+      const textLower = turn.content.normalize("NFC").toLowerCase();
 
       // Decision indicators: architectural invariants, requirements, constraints, API specifications
+      const isOwnerConstraint = turn.role === "user" && statesOwnerConstraint(turn.content);
       const hasDecision =
+        isOwnerConstraint ||
         textLower.includes("quyết định") ||
         textLower.includes("quy định") ||
         textLower.includes("bảo mật") ||
