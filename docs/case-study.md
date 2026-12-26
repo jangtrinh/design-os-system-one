@@ -18,7 +18,7 @@ In the explosive era of **Autonomous Agentic AI (2026–2030)**, most engineerin
 ### Architectural Solution: Dual-Brain System 1 Cascade + Speculative Commit Engine
 Through rigorous benchmarking, head-to-head empirical testing, and red-team audits, we designed and hardened:
 - **Dual-Brain Cascade Architecture**: Combines **Tier 1 (Laya-MLX)** running directly on Apple Silicon Unified Memory with a **P50 latency of 6.5ms** at **\$0.00 cost**, and **Tier 2 (TypeSafe JEV Cloud API)** acting as the deep semantic and code-syntax specialist.
-- **Empirical Sweet Spot ($\tau = 0.30$)**: Resolved **70% of our 20 benchmark tickets locally at the edge** (6.5ms median), escalating the 30% ambiguous cases to cloud. That is **70% fewer cloud calls** and a **3.41x** lower mean latency, at 80% accuracy against 85% for cloud alone.
+- **Empirical Sweet Spot ($\tau = 0.30$)**: Resolved **70% of our 20 benchmark tickets locally at the edge** (6.6ms median for those tickets), escalating the 30% ambiguous cases to cloud. That is **70% fewer cloud calls** and a **3.41x** lower mean latency, at 80% accuracy against 85% for cloud alone.
 - **5-Stage Speculative Commit Engine**: Eliminates blind mutation disasters using Intent Epochs, Fencing Lease Tokens, Pre-Dispatch Verifier Gates, and read-only reconciliation (`UNKNOWN -> RECONCILING`).
 - **Revocation of Autonomous `DONE`**: Mandates that task completion be certified solely by deterministic acceptance test suites (`VERIFY_AND_STOP`).
 
@@ -78,7 +78,7 @@ Through rigorous benchmarking, head-to-head empirical testing, and red-team audi
 
 ## PART 2: THE EMPIRICAL BENCHMARK LABORATORY (FACTS & MEASUREMENTS)
 
-Latency and accuracy come from the same 20 Vietnamese support tickets, recorded in `packages/laya-mlx/benchmark_cascade_results.json`. Memory and the PyTorch comparison come from `packages/laya-mlx/BENCHMARKS.md` (M3 Max). The raw output of the 12-case matrix in 2.2 is not in the repository.
+Latency and accuracy come from the same 20 Vietnamese support tickets, recorded in `packages/laya-mlx/benchmark_cascade_results.json`. Memory and the PyTorch comparison come from `packages/laya-mlx/BENCHMARKS.md` (M3 Max). All of them use the `laya-multilingual` checkpoint. The raw output of the 12-case matrix in 2.2 is not in the repository.
 
 ### 2.1 Head-to-Head Latency & Resource Consumption
 
@@ -93,7 +93,7 @@ Latency and accuracy come from the same 20 Vietnamese support tickets, recorded 
 | **Peak Memory** | **687.6 MiB** (one short question) | 687.6 MiB | 0 MB (Outsourced) |
 | **Air-Gapped Offline Support** | **100% Offline** | Local answers only | Requires Internet WAN |
 
-On one short question, Laya takes **10.9 ms** with MLX (FP16) and **13.6 ms** with PyTorch MPS (FP32).
+On one short question, `laya-multilingual` takes **10.9 ms** with MLX (FP16) and **13.6 ms** with PyTorch MPS (FP32).
 
 ```mermaid
 xychart-beta
