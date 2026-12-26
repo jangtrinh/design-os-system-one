@@ -27,7 +27,7 @@ const PHRASES = [
   "chỉ (?:được|dùng)",
   "(?<!(?:có|không|bên|tay|vừa) )phải(?! (?:không|chăng))",
   // "Không push": an order when it opens the clause, unlike "không sao" or "không cần".
-  "(?<=(?:^|\\n|[^\\p{L}\\p{N}\\s]) ?)kh[ôo]ng (?!(?:sao|bi[êế]t|c[óo]|c[ầa]n|hi[ểe]u|th[ểe]|c[ảa]m|[đd][âa]u|[ạa]|nh[ée])(?!\\p{L}))\\p{L}+",
+  "(?<=(?:^|\\n|[^\\p{L}\\p{N}\\s]) ?)kh[ôo]ng (?!(?:sao|bi[ếe]t|c[óo]|c[ầa]n|hi[ểe]u|th[ểe]|c[ảa]m|[đd][âa]u|[ạa]|nh[ée])(?!\\p{L}))\\p{L}+",
   "khong duoc",
   "chi (?:duoc|dung)",
   "luon luon",

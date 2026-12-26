@@ -63,6 +63,7 @@ test("small talk and words that only look like constraints are still evicted", a
     "I can't see it",
     "Don't worry about it",
     "Khong sao",
+    "Khong biet",
     "Có phải bạn vừa chạy test không?",
     "Vậy là xong phải không?",
     "I don't think so",
