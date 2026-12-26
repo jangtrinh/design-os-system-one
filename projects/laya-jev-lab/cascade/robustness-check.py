@@ -1,6 +1,9 @@
 """稳健性检查：0.60 这个阈值是不是碰巧？"""
 import json
-laya = json.load(open("bench-laya.json")); jev = json.load(open("bench-jev.json"))
+from pathlib import Path
+
+HERE = Path(__file__).parent
+laya = json.load(open(HERE / "bench-laya.json")); jev = json.load(open(HERE / "bench-jev.json"))
 JEV_MS, LAYA_MS = 588.0, 7.6; N=len(laya)
 
 print("Laya 置信度 → 正确率 与 升级收益（40 条）")

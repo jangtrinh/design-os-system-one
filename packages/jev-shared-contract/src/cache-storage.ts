@@ -23,6 +23,7 @@ export interface TwoTierCacheOptions {
   defaultTtlMs?: number;
   maxEntries?: number;
   autoPersistOnSet?: boolean;
+  enableDisk?: boolean; // default true; false keeps everything in memory
 }
 
 export class TwoTierPersistentCache<T = any> {
@@ -48,7 +49,9 @@ export class TwoTierPersistentCache<T = any> {
       this.isNodeEnv = false;
     }
 
-    if (options.diskPath) {
+    if (options.enableDisk === false) {
+      this.diskPath = "";
+    } else if (options.diskPath) {
       this.diskPath = options.diskPath;
     } else if (this.isNodeEnv) {
       const jevDir = path.join(os.homedir(), ".jev");

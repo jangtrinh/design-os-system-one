@@ -65,7 +65,7 @@ export class JevSkillPruner {
       options.cache ||
       new TwoTierPersistentCache<SkillPrunerResult>({
         diskPath: options.diskCachePath,
-        autoPersistOnSet: options.enableDiskCache ?? (options.diskCachePath ? true : false),
+        enableDisk: options.enableDiskCache ?? Boolean(options.diskCachePath),
       });
   }
 
