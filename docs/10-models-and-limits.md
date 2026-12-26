@@ -16,10 +16,10 @@ To build resilient, deterministic systems, engineers must understand the exact o
 
 ## 2. Operational Specifications
 
-- **Latency Profile (P50)**: 
-  - Local Edge (Laya-MLX): **6.53 ms**
-  - Cloud API (TypeSafe JEV): **796.8 ms**
-  - Cascade Router ($\tau = 0.30$): **243.2 ms** (3.41x speedup over pure cloud)
+- **Latency Profile** (20 Vietnamese support tickets, median / mean):
+  - Local Edge (Laya-MLX): **6.5 ms** / 11.45 ms
+  - Cloud API (TypeSafe JEV): **816.6 ms** / 830.36 ms
+  - Cascade Router ($\tau = 0.30$): **7.4 ms** / 243.26 ms (mean 3.41x lower than pure cloud)
 - **Context Token Budgets**:
   - Maximum context: ~8,192 tokens.
   - Recommended context: 50 – 4,000 tokens for optimal calibration.

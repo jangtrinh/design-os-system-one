@@ -4,7 +4,7 @@
 
 # design-os-system-one: TypeSafe System 1 & Dual-Brain Architecture
 
-> design-os-system-one: sub-10ms on-device decisions with Laya-MLX, 5-stage speculative commit engine, and 95% LLM cost reduction for autonomous agents.
+> design-os-system-one: sub-10ms on-device decisions with Laya-MLX, 5-stage speculative commit engine, and 70% of benchmark tickets resolved without a cloud call.
 
 Sub-10ms Calibrated Judgments for Autonomous Agents with Zero Cloud Waste.
 
@@ -20,8 +20,8 @@ Sub-10ms Calibrated Judgments for Autonomous Agents with Zero Cloud Waste.
 ## Key Architecture & Invariants
 
 - **Dual-Brain System 1 Cascade**:
-  - Tier 1: Local Laya-MLX on Apple Silicon Unified Memory (6.53ms P50, $0.00 cost, 100% air-gapped).
-  - Cascade sweet spot (tau = 0.30): 70% of traffic resolved on-device in <10ms; 30% ambiguous cases escalate to TypeSafe JEV Cloud API (3.41x overall speedup).
+  - Tier 1: Local Laya-MLX on Apple Silicon Unified Memory (6.5ms P50, $0.00 cost, 100% air-gapped).
+  - Cascade sweet spot (tau = 0.30): in a 20-ticket benchmark, 70% resolved on-device; the 30% ambiguous cases escalate to TypeSafe JEV Cloud API (3.41x lower mean latency, 80% accuracy against 85% for cloud alone).
 - **5-Stage Speculative Commit Engine**:
   - `OBSERVED -> EVALUATED -> PREPARED -> DISPATCHING -> VERIFYING -> CONFIRMED` (or `UNKNOWN -> RECONCILING`).
   - Speculate on judgments only; high-risk browser mutations require postcondition verifiers and transaction journaling.
@@ -51,8 +51,8 @@ In the explosive era of **Autonomous Agentic AI (2026–2030)**, most engineerin
 
 ### Architectural Solution: Dual-Brain System 1 Cascade + Speculative Commit Engine
 Through rigorous benchmarking, head-to-head empirical testing, and red-team audits, we designed and hardened:
-- **Dual-Brain Cascade Architecture**: Combines **Tier 1 (Laya-MLX)** running directly on Apple Silicon Unified Memory with a **P50 latency of 6.53ms** at **\$0.00 cost**, and **Tier 2 (TypeSafe JEV Cloud API)** acting as the deep semantic and code-syntax specialist.
-- **Empirical Sweet Spot ($\tau = 0.30$)**: Resolves **70% of total system requests locally at the edge** in $<10\text{ms}$, escalating only 30% of ambiguous cases to cloud, cutting **70% of API expenses** and accelerating total throughput by **3.41x**.
+- **Dual-Brain Cascade Architecture**: Combines **Tier 1 (Laya-MLX)** running directly on Apple Silicon Unified Memory with a **P50 latency of 6.5ms** at **\$0.00 cost**, and **Tier 2 (TypeSafe JEV Cloud API)** acting as the deep semantic and code-syntax specialist.
+- **Empirical Sweet Spot ($\tau = 0.30$)**: Resolved **70% of our 20 benchmark tickets locally at the edge** (6.5ms median), escalating the 30% ambiguous cases to cloud. That is **70% fewer cloud calls** and a **3.41x** lower mean latency, at 80% accuracy against 85% for cloud alone.
 - **5-Stage Speculative Commit Engine**: Eliminates blind mutation disasters using Intent Epochs, Fencing Lease Tokens, Pre-Dispatch Verifier Gates, and read-only reconciliation (`UNKNOWN -> RECONCILING`).
 - **Revocation of Autonomous `DONE`**: Mandates that task completion be certified solely by deterministic acceptance test suites (`VERIFY_AND_STOP`).
 
@@ -112,27 +112,29 @@ Through rigorous benchmarking, head-to-head empirical testing, and red-team audi
 
 ## PART 2: THE EMPIRICAL BENCHMARK LABORATORY (FACTS & MEASUREMENTS)
 
-All metrics below were measured on physical hardware (no synthetic estimates), recorded across `benchmark-laya-mlx-cascade.md`, `benchmark_results_jev_vs_laya.json`, and `benchmark_cascade_results.json`.
+Latency and accuracy come from the same 20 Vietnamese support tickets, recorded in `packages/laya-mlx/benchmark_cascade_results.json`. Memory and the PyTorch comparison come from `packages/laya-mlx/BENCHMARKS.md` (M3 Max). The raw output of the 12-case matrix in 2.2 is not in the repository.
 
 ### 2.1 Head-to-Head Latency & Resource Consumption
 
-| Metric | Laya-MLX (Apple Silicon) | Laya (PyTorch MPS) | TypeSafe JEV (Cloud API) | 70B Generative LLM (Baseline) |
-| :--- | :---: | :---: | :---: | :---: |
-| **Backend / Runtime** | Apple MLX C++ Metal | PyTorch 2.14 MPS | Closed Cloud WAN API | vLLM / Ollama / Cloud API |
-| **Median Latency (P50)** | **6.53 ms** | **26.40 ms** | **796.80 ms** | 3,200 ms – 5,500 ms |
-| **Mean Latency** | **11.45 ms** | **31.20 ms** | **830.36 ms** | 4,100 ms |
-| **Relative Speed vs JEV Cloud** | 🚀 **72.5x faster** | 🚀 **30.2x faster** | 1.0x (Baseline) | 0.2x (5x slower than JEV) |
-| **Relative Speed vs LLM 70B** | ⚡ **627x faster** | ⚡ **155x faster** | 5x faster | 1.0x |
-| **Resident Memory (RAM)** | **~680 MiB** (Unified RAM) | ~2.2 GiB (VRAM MPS) | 0 MB (Outsourced) | 16 GB – 48 GB VRAM |
-| **Cost per 1,000 Decisions** | **\$0.00** (Zero billing) | **\$0.00** (Zero billing) | **~\$0.10** | **\$15.00 – \$30.00** |
-| **Air-Gapped Offline Support** | **100% Offline** | **100% Offline** | Requires Internet WAN | Dependent on server setup |
+| Metric | Laya-MLX (Apple Silicon) | Cascade ($\tau = 0.30$) | TypeSafe JEV (Cloud API) |
+| :--- | :---: | :---: | :---: |
+| **Backend / Runtime** | Apple MLX C++ Metal | MLX, then JEV for 6 of 20 tickets | Closed Cloud WAN API |
+| **Median Latency (P50)** | **6.5 ms** | **7.4 ms** | **816.6 ms** |
+| **Mean Latency** | **11.45 ms** | **243.26 ms** | **830.36 ms** |
+| **Slowest Ticket** | 62.1 ms | 843.2 ms | 992.2 ms |
+| **Accuracy** | 60% | 80% | **85%** |
+| **Mean Speed vs JEV Cloud** | 🚀 **72.5x faster** | 🚀 **3.41x faster** | 1.0x (Baseline) |
+| **Peak Memory** | **687.6 MiB** (one short question) | 687.6 MiB | 0 MB (Outsourced) |
+| **Air-Gapped Offline Support** | **100% Offline** | Local answers only | Requires Internet WAN |
+
+On one short question, Laya takes **10.9 ms** with MLX (FP16) and **13.6 ms** with PyTorch MPS (FP32).
 
 ```mermaid
 xychart-beta
-    title "P50 Latency Comparison Across Architectures (Milliseconds - Lower is Better)"
-    x-axis ["Laya-MLX", "Laya-MPS", "Cascade Router", "TypeSafe JEV", "LLM 70B"]
-    y-axis "P50 Latency (ms)" 0 --> 3500
-    bar [6.5, 26.4, 243.2, 796.8, 3200.0]
+    title "Mean Latency on 20 Tickets (Milliseconds - Lower is Better)"
+    x-axis ["Laya-MLX", "Cascade Router", "TypeSafe JEV"]
+    y-axis "Mean Latency (ms)" 0 --> 900
+    bar [11.5, 243.3, 830.4]
 ```
 
 ---
@@ -165,11 +167,13 @@ Empirical sweep over confidence thresholds $\tau \in [0.00, 1.00]$ to identify t
 | Confidence Threshold ($\tau$) | Cloud Escalation Rate | System Accuracy | Mean Latency | System Speedup | Technical Assessment |
 | :---: | :---: | :---: | :---: | :---: | :--- |
 | **0.00 (Pure MLX)** | 0.0% | 60.0% | 11.45 ms | **72.5x** | Fast, but misses code vulnerabilities and sarcasm |
-| **0.30 (SWEET SPOT)** | **30.0%** | **80.0%** | **243.26 ms** | **3.41x** | 🏆 **Optimal Balance: 70% resolved on-device at $0 cost in <10ms** |
+| **0.30 (SWEET SPOT)** | **30.0%** | **80.0%** | **243.26 ms** | **3.41x** | 🏆 **Best balance on this set: 70% resolved on-device at $0 cost** |
 | **0.40** | 45.0% | 80.0% | 376.93 ms | 2.20x | Latency increases by 55% with zero accuracy gain |
 | **0.50** | 50.0% | 80.0% | 425.81 ms | 1.95x | Unnecessary reliance on cloud WAN networking |
-| **0.80** | 60.0% | 80.0% | 500.12 ms | 1.66x | Doubled cloud billing without measurable accuracy improvement |
+| **0.80** | 60.0% | 80.0% | 500.12 ms | 1.66x | Twice the cloud calls without measurable accuracy improvement |
 | **1.00 (Pure JEV)** | 100.0% | 85.0% | 830.36 ms | 1.00x | Slowest, most expensive, 100% dependent on WAN availability |
+
+The right threshold depends on your traffic. On the 40-ticket set in `projects/laya-jev-lab`, $\tau = 0.30$ costs 10 points of accuracy and $\tau = 0.60$ costs none.
 
 ---
 
@@ -193,11 +197,11 @@ Conducted under the standard `es:session-retro` discipline: accounting for sessi
 
 | ID | Candidate Proposal | Arguments FOR | Arguments AGAINST | Verdict | Permanent Destination |
 |:---:|:---|:---|:---|:---:|:---|
-| **A** | **Adopt Laya-MLX as Default Local Engine on macOS** | 6.5ms latency (3.6x faster than PyTorch MPS), 680MB RAM footprint, zero PyTorch overhead. | Apple Silicon specific; Linux/x86 requires PyTorch/CPU fallback. | **KEEP** | `skills/laya/SKILL.md` & `packages/laya-mlx` |
+| **A** | **Adopt Laya-MLX as Default Local Engine on macOS** | 6.5ms median latency (10.9 ms against 13.6 ms for PyTorch MPS on one short question), 687.6 MiB peak memory, zero PyTorch overhead. | Apple Silicon specific; Linux/x86 requires PyTorch/CPU fallback. | **KEEP** | `skills/laya/SKILL.md` & `packages/laya-mlx` |
 | **B** | **Enforce Cryptographic SHA-256 for ExactCache** | Prevents 100% of key collision attacks and cross-tenant data leaks in agent swarms. | Added ~0.1ms CPU computation compared to polynomial string hashing. | **KEEP** | `@jev/shared-contract/src/router.ts` & `skill-pruner.ts` |
 | **C** | **Revoke Autonomous Model Authority to Declare `DONE`** | Completely eliminates false-green terminations where DOM never mutated or tests failed. | Requires deterministic postcondition verification code prior to closing tasks. | **KEEP** | `jev-browser-cli/src/ultrafast/agent.ts` |
 | **D** | **Prohibit Blind Retries on Post-Dispatch Timeouts** | Prevents duplicate payments, accidental double-deletions, and corrupted state. | Requires authoring explicit reconciliation routines instead of naive `catch { retry() }`. | **KEEP** | `jev-browser-cli/src/ultrafast/commit-engine.ts` |
-| **E** | **Standardize Cascade Threshold at $\tau = 0.30$** | Resolves 70% of requests locally at $0 cost, yielding a 3.41x end-to-end acceleration. | 30% of boundary requests still incur ~800ms WAN cloud latency. | **KEEP** | `projects/laya-jev-lab/cascade/cascade.py` |
+| **E** | **Standardize Cascade Threshold at $\tau = 0.30$** | Resolved 70% of the 20 benchmark tickets locally at $0 cost, for a 3.41x lower mean latency. | 30% of boundary requests still incur ~800ms WAN cloud latency. | **KEEP** | `projects/laya-jev-lab/cascade/cascade.py` |
 | **F** | **Air-Gapped Privacy Mode (`localOnly: true`)** | Critical for enterprise compliance, healthcare, and air-gapped financial workloads. | If the local daemon is unavailable, cloud escalation is strictly blocked. | **KEEP** | `packages/jev-shared-contract/src/types.ts` |
 | **G** | **Candidate Set Bounds: Laya $\le 20$, JEV $\ge 20$** | Laya probability calibration degrades past 20 choices; JEV scales reliably to 50. | Requires hierarchical option grouping when candidate spaces exceed 20. | **KEEP** | `skills/typesafe-ai/SKILL.md` |
 | **H** | **One-Click Automated Setup (`setup-laya.sh`)** | Enables any autonomous agent or new machine to clone, download weights, and launch daemon. | Consumes ~1.2GB disk space for local model checkpoints. | **KEEP** | `scripts/setup-laya.sh` |
@@ -320,8 +324,8 @@ To prevent future agent sessions and developers from repeating past errors, the 
 This case study establishes that **the future of Autonomous Agentic AI does not lie in routing every trivial decision to a monolithic, slow cloud model, but in intelligent, tiered system architecture.**
 
 By cleanly bifurcating between **Fast Thinking (System 1 Local Edge — Laya-MLX, 6.5ms)**, **Specialized Evaluation (System 1 Cloud — TypeSafe JEV)**, and **Deep Deliberation (System 2 — Frontier LLMs)**, coordinated by a **Hardened Speculative Commit Engine**, we transformed a fragile, latency-plagued agent pipeline into a resilient platform:
-- **Instantaneous Latency**: P50 latency of 6.53ms, First-Paint Generative UI in < 50ms.
-- **70% to 95% Cost Reduction**: Resolves the majority of agent steps on client hardware at zero cloud expense.
+- **Instantaneous Latency**: P50 latency of 6.5ms, First-Paint Generative UI in < 50ms.
+- **70% Fewer Cloud Calls on our Benchmark**: Resolved 14 of 20 tickets on client hardware at zero cloud expense.
 - **Immunity to Duplicate Mutations**: Deterministic verification gates eliminate catastrophic double-click operations.
 - **Self-Healing & Instant Setup**: Autonomous agents on any new workstation can scaffold the environment with a single command:
   ```bash

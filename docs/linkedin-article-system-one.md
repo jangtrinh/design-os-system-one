@@ -1,4 +1,4 @@
-# Dừng việc dùng GPT-4 hay Claude chỉ để làm router IF/ELSE: Cách chúng tôi xây dựng Dual-Brain System 1 Agent chạy dưới 10ms và cắt giảm 95% chi phí
+# Dừng việc dùng GPT-4 hay Claude chỉ để làm router IF/ELSE: Cách chúng tôi xây dựng Dual-Brain System 1 Agent chạy dưới 10ms và bớt 70% lượt gọi cloud
 
 > **Tác giả:** Jang Trịnh  
 > **Chủ đề:** Autonomous AI Agents, System One Architecture, TypeSafe JEV & Laya-MLX  
@@ -12,7 +12,7 @@ Nếu bạn đang xây dựng AI Agent và nhận thấy hệ thống phản h�
 
 Rất có thể bạn đang mắc phải sai lầm phổ biến nhất năm 2026: **Bắt một mô hình ngôn ngữ 70B–400B sinh chữ (autoregressive text generation) chỉ để đưa ra một quyết định định kiểu (typed decision).**
 
-Trong bài viết này, tôi muốn chia sẻ toàn bộ hành trình kỹ thuật và mã nguồn mở của chúng tôi tại **`design-os-system-one`** — hệ thống kết hợp giữa **TypeSafe JEV** (mô hình System One từ nhóm cựu nghiên cứu OpenAI) và **Laya** (ModernBERT-large 421M chạy trên Apple Silicon MLX) để đạt độ trễ kỷ lục **6.5ms P50**, giảm 70–95% chi phí, và vượt qua 33 bài kiểm thử đối kháng (Penetration Test).
+Trong bài viết này, tôi muốn chia sẻ toàn bộ hành trình kỹ thuật và mã nguồn mở của chúng tôi tại **`design-os-system-one`** — hệ thống kết hợp giữa **TypeSafe JEV** (mô hình System One từ nhóm cựu nghiên cứu OpenAI) và **Laya** (ModernBERT-large 421M chạy trên Apple Silicon MLX) để đạt độ trễ kỷ lục **6.5ms P50**, bớt 70% lượt gọi cloud trên bộ đo 20 ticket, và vượt qua 6 bài kiểm thử đối kháng (Penetration Test).
 
 ---
 
@@ -62,13 +62,13 @@ flowchart LR
 ```
 
 #### Kết quả đo đạc thực nghiệm (Benchmark):
-* **70% lượng request** (các tác vụ rõ ràng: phân luồng ticket, chọn chuyên gia, kiểm tra an toàn) được giải quyết ngay trên máy cục bộ (Laya-MLX Metal Graph) trong **6.53 ms P50**.
+* **70% số ticket trong bộ đo 20 ticket** (các tác vụ rõ ràng: phân luồng ticket, chọn chuyên gia, kiểm tra an toàn) được giải quyết ngay trên máy cục bộ (Laya-MLX Metal Graph) trong **6,5 ms P50**.
 * Chỉ **30% trường hợp mơ hồ hoặc ranh giới khó** mới được chuyển tiếp lên TypeSafe JEV Cloud API.
-* **Kết quả**: Độ trễ toàn hệ thống tăng tốc **3.41 lần** (từ 796ms xuống 243ms), và **cắt giảm 70% đến 95% chi phí API**.
+* **Kết quả**: Độ trễ trung bình giảm **3,41 lần** (từ 830ms xuống 243ms), **bớt 70% lượt gọi cloud**, độ chính xác 80% so với 85% khi gửi hết lên cloud.
 
 ---
 
-### 4. Vượt Qua 4 Bẫy Chết Người Bằng Penetration Testing (33/33 Tests Passing)
+### 4. Vượt Qua 4 Bẫy Chết Người Bằng Penetration Testing (6 bài thử)
 
 Tuần qua, chúng tôi đã đưa hệ thống vào buồng thử nghiệm đối kháng (Adversarial Pen Testing) với các kỹ thuật tấn công thực chiến:
 
