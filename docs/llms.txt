@@ -1,6 +1,6 @@
 # design-os-system-one: TypeSafe System 1 & Dual-Brain Architecture
 
-> design-os-system-one: sub-10ms on-device decisions with Laya-MLX, 5-stage speculative commit engine, and 95% LLM cost reduction for autonomous agents.
+> design-os-system-one: sub-10ms on-device decisions with Laya-MLX, 5-stage speculative commit engine, and 70% of benchmark tickets resolved without a cloud call.
 
 Sub-10ms Calibrated Judgments for Autonomous Agents with Zero Cloud Waste.
 
@@ -16,8 +16,8 @@ Sub-10ms Calibrated Judgments for Autonomous Agents with Zero Cloud Waste.
 ## Key Architecture & Invariants
 
 - **Dual-Brain System 1 Cascade**:
-  - Tier 1: Local Laya-MLX on Apple Silicon Unified Memory (6.53ms P50, $0.00 cost, 100% air-gapped).
-  - Cascade sweet spot (tau = 0.30): 70% of traffic resolved on-device in <10ms; 30% ambiguous cases escalate to TypeSafe JEV Cloud API (3.41x overall speedup).
+  - Tier 1: Local Laya-MLX on Apple Silicon Unified Memory (6.5ms P50, $0.00 cost, 100% air-gapped).
+  - Cascade sweet spot (tau = 0.30): in a 20-ticket benchmark, 70% resolved on-device; the 30% ambiguous cases escalate to TypeSafe JEV Cloud API (3.41x lower mean latency, 80% accuracy against 85% for cloud alone).
 - **5-Stage Speculative Commit Engine**:
   - `OBSERVED -> EVALUATED -> PREPARED -> DISPATCHING -> VERIFYING -> CONFIRMED` (or `UNKNOWN -> RECONCILING`).
   - Speculate on judgments only; high-risk browser mutations require postcondition verifiers and transaction journaling.
@@ -27,7 +27,7 @@ Sub-10ms Calibrated Judgments for Autonomous Agents with Zero Cloud Waste.
 - **Cryptographic exactCache**:
   - All Gateway Router and Skill Pruner cache keys use SHA-256 over canonical JSON to prevent cross-prompt collision exploits.
 - **Enterprise Swarm & Penetration-Hardened Security**:
-  - `PreExecutionGuardrail`: <2ms pre-dispatch threat firewall intercepting zero-width obfuscation, pipe-to-shell RCE, DAN jailbreaks, and credential leaks (33/33 penetration tests passing).
+  - `PreExecutionGuardrail`: <2ms pre-dispatch threat firewall intercepting zero-width obfuscation, pipe-to-shell RCE, DAN jailbreaks, and credential leaks (4 of the 6 penetration test cases).
   - `HierarchicalAgentRouter`: Sub-35ms specialist delegation replacing slow 3,000ms LLM managers with calibrated Softmax and opt-in abstention (`min_confidence: 0.30`).
   - `HighCardinalityShortlist`: Filters 1,000+ candidates down to top-10 in 3.6ms, preventing head token overflow (`head_max_len`).
   - `Browser Reflex Head`: 17–23ms step latency (200x faster than 27B LLMs) for autonomous DOM navigation.

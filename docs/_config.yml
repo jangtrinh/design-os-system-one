@@ -4,7 +4,7 @@
 # jekyll-seo-tag emits <title>, <meta name="description">, Open Graph and JSON-LD;
 # jekyll-sitemap emits sitemap.xml for Google Search Console.
 title: design-os-system-one
-description: "TypeSafe System 1 & Dual-Brain Architecture: sub-10ms on-device decisions, 5-stage speculative commit engine, and 95% LLM cost reduction for autonomous agents."
+description: "TypeSafe System 1 & Dual-Brain Architecture: sub-10ms on-device decisions, 5-stage speculative commit engine, and 70% of benchmark tickets resolved without a cloud call."
 url: https://jangtrinh.github.io
 baseurl: /design-os-system-one
 lang: en
