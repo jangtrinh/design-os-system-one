@@ -29,6 +29,21 @@ test("an unrelated passing check does not stand in for a criterion that never ra
   assert.ok(result.judgment.reasonCodes.includes("ACCEPTANCE_EVIDENCE_MISSING"));
 });
 
+test("unrelated checks never satisfy criteria that are named by id", async () => {
+  const result = await evaluate(CRITERIA, [pass("lint"), pass("format")]);
+  assert.equal(result.action, "CONTINUE");
+  assert.ok(result.judgment.reasonCodes.includes("ACCEPTANCE_EVIDENCE_MISSING"));
+});
+
+test("named and free-text criteria can be mixed", async () => {
+  const mixed = ["build_passes", "All auth tests pass"];
+  const done = await evaluate(mixed, [pass("build_passes"), pass("auth_test")]);
+  assert.equal(done.action, "VERIFY_AND_STOP");
+  assert.ok(done.judgment.reasonCodes.includes("ACCEPTANCE_MATCHED_BY_COUNT"));
+  assert.equal((await evaluate(mixed, [pass("auth_test"), pass("lint")])).action, "CONTINUE");
+  assert.equal((await evaluate(mixed, [pass("build_passes")])).action, "CONTINUE");
+});
+
 test("the same evidence reported twice covers one criterion", async () => {
   const named = await evaluate(CRITERIA, [pass("build_passes"), pass("build_passes")]);
   assert.equal(named.deterministicAcceptanceSatisfied, false);

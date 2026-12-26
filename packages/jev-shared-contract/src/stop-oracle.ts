@@ -58,9 +58,9 @@ export interface StopPolicy {
 const VERIFIED_GOAL_PROBABILITY = 0.95;
 
 /**
- * Every criterion needs its own passing evidence, matched by id. When no evidence
- * uses a criterion as its id, distinct passing checks are counted instead and the
- * result says so with ACCEPTANCE_MATCHED_BY_COUNT.
+ * Every criterion needs its own passing evidence, matched by id. A criterion written
+ * as a sentence has no id to match, so it takes one passing check that no other
+ * criterion uses, and the result says so with ACCEPTANCE_MATCHED_BY_COUNT.
  */
 function judgeAcceptance(
   criteria: readonly string[],
@@ -70,10 +70,12 @@ function judgeAcceptance(
   if (criteria.length === 0 || !allPass) return { satisfied: false };
 
   const passedIds = new Set(evidence.map((item) => item.id));
-  if (criteria.every((criterion) => passedIds.has(criterion))) return { satisfied: true };
+  const unmatched = criteria.filter((criterion) => !passedIds.has(criterion));
+  if (unmatched.length === 0) return { satisfied: true };
 
-  const matchedById = criteria.some((criterion) => passedIds.has(criterion));
-  if (!matchedById && passedIds.size >= criteria.length) {
+  const spareChecks = passedIds.size - new Set(criteria.filter((c) => passedIds.has(c))).size;
+  const allSentences = unmatched.every((criterion) => /\s/.test(criterion.trim()));
+  if (allSentences && spareChecks >= unmatched.length) {
     return { satisfied: true, reasonCode: "ACCEPTANCE_MATCHED_BY_COUNT" };
   }
   return { satisfied: false, reasonCode: "ACCEPTANCE_EVIDENCE_MISSING" };
