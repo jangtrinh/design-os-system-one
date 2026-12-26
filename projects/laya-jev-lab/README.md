@@ -149,7 +149,7 @@ export TYPESAFE_API_KEY="..."   # from https://console.typesafe.ai/keys
 node cascade/run2-jev.mjs
 ```
 
-Both scripts read the key from `TYPESAFE_API_KEY`, or fall back to
+`cascade.py` and `run2-jev.mjs` read the key from `TYPESAFE_API_KEY`, or fall back to
 `~/.pi/agent/pi-jev-browser.config.json` → `typesafe.apiKey` (read-only; never written).
 
 **Individual experiments** each run standalone and print their own table:

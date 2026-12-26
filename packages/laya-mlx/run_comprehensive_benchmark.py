@@ -212,6 +212,8 @@ def main(argv: Sequence[str] | None = None) -> None:
     parser.add_argument("--threshold", type=float, default=0.30, help="default: %(default)s")
     parser.add_argument("--output", type=Path, help="default: artifacts/cascade-<time>.json")
     args = parser.parse_args(argv)
+    if not 0 <= args.threshold <= 1:
+        parser.error("--threshold must be between 0 and 1")
     api_key = os.environ.get("TYPESAFE_API_KEY")
     if args.jev and not api_key:
         parser.error("--jev needs TYPESAFE_API_KEY to be set")

@@ -57,12 +57,20 @@ def test_an_exported_key_alone_does_not_spend_money(bench, tmp_path, monkeypatch
     assert run(bench, tmp_path)["jev"] is None
 
 
-def test_asking_for_jev_without_a_key_stops_before_loading(bench, tmp_path, capsys):
+def test_asking_for_jev_without_a_key_stops_before_loading(bench, tmp_path, capsys, monkeypatch):
+    monkeypatch.setitem(sys.modules, "laya_mlx", None)
     with pytest.raises(SystemExit) as stopped:
         run(bench, tmp_path, "--jev")
     assert stopped.value.code == 2
     assert "TYPESAFE_API_KEY" in capsys.readouterr().err
     assert not (tmp_path / "result.json").exists()
+
+
+@pytest.mark.parametrize("threshold", ["nan", "-0.1", "1.5"])
+def test_a_threshold_outside_zero_to_one_is_refused(bench, tmp_path, threshold):
+    with pytest.raises(SystemExit) as stopped:
+        run(bench, tmp_path, f"--threshold={threshold}")
+    assert stopped.value.code == 2
 
 
 def test_cascade_uses_the_requested_threshold(bench, tmp_path, monkeypatch):
@@ -79,6 +87,10 @@ def test_cascade_uses_the_requested_threshold(bench, tmp_path, monkeypatch):
     sources = [case["source"] for case in result["cascade"]["cases"]]
     assert sources.count("jev") == result["cascade"]["escalated"]
     assert 0 < result["cascade"]["escalated"] < n / 2
+    for case in result["cascade"]["cases"]:
+        escalated = case["source"] == "jev"
+        assert case["choice"] == ("sales" if escalated else "billing")
+        assert (case["latency_ms"] > 500.0) == escalated
     assert run(bench, tmp_path, "--jev", "--threshold", "0.95")["cascade"]["escalated"] == n
 
 

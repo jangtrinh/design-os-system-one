@@ -6,7 +6,7 @@
 [![Pen--Test](https://img.shields.io/badge/Pen--Test-6%20cases-success?style=for-the-badge)](https://github.com/jangtrinh/design-os-system-one/blob/main/packages/jev-shared-contract/test/pen-test-adversarial.test.ts)
 [![Laya Engine](https://img.shields.io/badge/Laya--Core-v0.3.21%20ONNX--INT8-blue?style=for-the-badge)](https://github.com/NandhaKishorM/laya)
 [![License: PolyForm Shield 1.0.0](https://img.shields.io/badge/license-PolyForm_Shield_1.0.0-informational?style=for-the-badge)](https://github.com/jangtrinh/design-os-system-one/blob/main/LICENSE)
-[![Local First](https://img.shields.io/badge/local--first-6.53ms%20P50-success?style=for-the-badge)](https://jangtrinh.github.io/design-os-system-one/)
+[![Local First](https://img.shields.io/badge/local--first-6.5ms%20P50-success?style=for-the-badge)](https://jangtrinh.github.io/design-os-system-one/)
 [![Zero Telemetry](https://img.shields.io/badge/telemetry-zero-202020?style=for-the-badge)](https://jangtrinh.github.io/design-os-system-one/)
 
 🌐 **Live Website & Interactive Benchmarks**: [https://jangtrinh.github.io/design-os-system-one/](https://jangtrinh.github.io/design-os-system-one/)  
@@ -20,9 +20,9 @@ Most agentic systems burn enormous resources and suffer 3–8 second latency bot
 
 `design-os-system-one` introduces an on-device/cloud tiered cascade that resolves judgments non-autoregressively:
 
-1. **Tier 1 (Local Edge — Laya-MLX)**: Executes in **6.53 ms P50** on short prompts (20 prompts, one run) directly on Apple Silicon Unified Memory (MLX Metal Graph). Costs **$0.00** with **100% air-gapped privacy** and zero token billing.
+1. **Tier 1 (Local Edge — Laya-MLX)**: Executes in **6.5 ms P50** on short prompts (20 prompts, one run) directly on Apple Silicon Unified Memory (MLX Metal Graph). Costs **$0.00** with **100% air-gapped privacy** and zero token billing.
 2. **Confidence Gate ($\tau = 0.30$)**: In our 20-ticket Vietnamese benchmark, 14 tickets (70%) were resolved on-device. Accuracy was 80%, against 85% when every ticket went to the cloud. The right threshold depends on your traffic: on the [40-ticket lab benchmark](projects/laya-jev-lab/README.md), $\tau = 0.30$ costs 10 points of accuracy and $\tau = 0.60$ costs none.
-3. **Tier 2 (Cloud Fallback — TypeSafe JEV)**: Escalates only ambiguous boundary cases ($\tau < 0.30$) or large candidate spaces to the TypeSafe JEV cloud API.
+3. **Tier 2 (Cloud Fallback — TypeSafe JEV)**: Escalates only ambiguous boundary cases (confidence below $\tau$) or large candidate spaces to the TypeSafe JEV cloud API.
 4. **5-Stage Speculative Commit Engine**: Leased, transactional browser mutations with pre-dispatch verification gates and read-only reconciliation.
 
 ---
