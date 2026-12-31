@@ -1,7 +1,7 @@
 /**
  * JevGatewayRouter - Universal System One LLM Gateway & Context Pruner
  *
- * Applicable globally across all projects (VSF-PCP, TheCurator, JEV, Web/CLI apps).
+ * Applicable globally across all projects (enterprise client platform, TheCurator, JEV, Web/CLI apps).
  * Provides sub-50ms model tier routing, semantic context block pruning, and exact caching.
  */
 

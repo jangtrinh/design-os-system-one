@@ -14,7 +14,7 @@ test("Shared Contract: validates gateway routing payload", () => {
   const binding = createBinding({
     intentEpoch: 1,
     stateHash: "hash_gateway_prompt",
-    scopeHash: "tenant_vinfast_auto",
+    scopeHash: "tenant_acme_auto",
   });
 
   const gatewayOutput: GatewayDecisionOutput = {

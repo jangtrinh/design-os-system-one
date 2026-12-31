@@ -5,7 +5,7 @@ The current `jev-browser-cli` ultrafast loop executes actions immediately after 
 - **No epoch binding**: If the browser navigates or user interacts during a call, a stale decision executes against a changed DOM.
 - **Side-effect risk**: Speculative execution may fire destructive actions (clicks, submits, navigations) without a fencing lease or commit authority.
 - **Uncertain state mishandling**: Network timeouts after action dispatch are treated as failures and blindly retried, risking duplicate submissions.
-- **No shared contract**: VSF-PCP and TheCurator lack a common typed interface (`Binding`, `Input<T>`, `Result<T>`) to leverage JEV System One judgments.
+- **No shared contract**: The enterprise client platform and TheCurator lack a common typed interface (`Binding`, `Input<T>`, `Result<T>`) to leverage JEV System One judgments.
 
 ## 2. Appetite & Scope
 - **Appetite**: 1 developer day (Small batch, vertical slice).
@@ -15,7 +15,7 @@ The current `jev-browser-cli` ultrafast loop executes actions immediately after 
   3. Integration into `JevUltrafastAgent` with lease locking, stale-page epoch invalidation, and postcondition verification.
   4. Full test suite at the public seam (`test/commit-engine.test.ts`).
 - **Out of scope (deferred to M2/M3)**:
-  - Modifying VSF-PCP codebase directly (we export the reusable contract package first).
+  - Modifying the enterprise client codebase directly (we export the reusable contract package first).
   - Multi-tab parallel browser cluster.
 
 ## 3. Alternative Approaches Evaluated

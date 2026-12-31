@@ -2,7 +2,7 @@
  * @jev/shared-contract
  *
  * Universal TypeSafe AI JEV System One Decision Contract
- * Shared across VSF-PCP, JEV Browser CLI, and TheCurator.
+ * Shared across an enterprise client platform, JEV Browser CLI, and TheCurator.
  */
 
 export type Choice<K extends string = string> = {
@@ -62,7 +62,7 @@ export type Result<T> = {
 );
 
 // -------------------------------------------------------------
-// Domain Contract 1: VSF-PCP LLM Gateway
+// Domain Contract 1: Enterprise client LLM Gateway
 // -------------------------------------------------------------
 export type GatewayRoute = "small" | "reasoning" | "review";
 

@@ -33,7 +33,7 @@
   - The agent requests a fresh plan rather than forcing a wrong click.
 
 ## Use Case 5: Universal Shared Contract Export
-- **Given**: External modules (VSF-PCP, TheCurator) import `contract.ts`.
+- **Given**: External modules (enterprise client platform, TheCurator) import `contract.ts`.
 - **When**: They wrap input in `Input<T>` with `Binding`.
 - **Then**:
   - Validates probability distribution sums, confidence bounds, and exact candidate membership.
