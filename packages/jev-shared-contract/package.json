@@ -1,7 +1,7 @@
 {
   "name": "@jev/shared-contract",
   "version": "1.0.0",
-  "description": "Universal TypeSafe JEV System One Decision Contract & Runtime Validator for VSF-PCP, Browser CLI, and TheCurator",
+  "description": "Universal TypeSafe JEV System One Decision Contract & Runtime Validator for an enterprise client platform, Browser CLI, and TheCurator",
   "type": "module",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",

@@ -70,8 +70,8 @@ export function calculatePercentiles(values: number[]): LatencyPercentiles {
  */
 export function createBenchmarkMockState(): JevUltrafastState {
   return {
-    url: "https://platform.vinsmart.com/llm-gateway/consumers",
-    title: "VSF Platform Control Plane - LLM Gateway",
+    url: "https://platform.example.com/llm-gateway/consumers",
+    title: "Enterprise client platform - LLM Gateway",
     w: 1280,
     h: 800,
     text: "LLM Gateway Consumer Management. Active Consumers: 12. Quota Profiles: Standard, High-Throughput.",
@@ -80,7 +80,7 @@ export function createBenchmarkMockState(): JevUltrafastState {
     page_key: "page_key_1",
     guards: {},
     omitted_actions: 0,
-    fingerprint: "dom_fp_vsf_llmgw_bench",
+    fingerprint: "dom_fp_client_llmgw_bench",
     actions: [
       {
         id: "btn-add",
